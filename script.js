@@ -1,0 +1,11 @@
+const skills=["python","java","javascript","html","css","react","node.js","sql","mysql","mongodb","flask","django","machine learning","data analysis","excel","power bi","communication","teamwork","problem solving","leadership","project management","git","github","api","cloud computing","c++","c","typescript","testing","debugging","oop"];
+const file=document.getElementById("file"),resume=document.getElementById("resume");
+file.addEventListener("change",async()=>{if(!file.files[0])return;if(!file.files[0].name.toLowerCase().endsWith(".txt")){alert("Please upload a TXT file, or paste your resume text.");file.value="";return;}resume.value=await file.files[0].text();});
+function detect(text){const t=text.toLowerCase();return skills.filter(s=>t.includes(s));}
+function fill(id,items,empty){const ul=document.getElementById(id);ul.replaceChildren();(items.length?items:[empty]).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li);});}
+document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();const r=resume.value.trim(),j=document.getElementById("job").value.trim();if(!r||!j){alert("Please provide both your resume and the job description.");return;}
+const rs=detect(r),js=detect(j),matched=js.filter(x=>rs.includes(x)),missing=js.filter(x=>!rs.includes(x)),score=js.length?Math.round(matched.length/js.length*100):0;
+document.getElementById("score").textContent=score+"%";document.getElementById("summary").textContent=js.length?`${matched.length} of ${js.length} detected job skills appear in your resume.`:"No built-in skills were detected in the job description.";
+fill("matched",matched,"No matching skills detected.");fill("missing",missing,"No missing skills detected from the built-in list.");
+const tips=[];if(missing.length)tips.push("If you genuinely have these skills, consider adding them in the appropriate section: "+missing.join(", ")+".");tips.push("Use clear headings such as Education, Skills, Projects, and Experience.");tips.push("Describe projects using action verbs and measurable results where possible.");tips.push("Only include skills and experience you actually have.");fill("tips",tips,"Your resume has been analyzed.");
+document.getElementById("results").classList.remove("hidden");document.getElementById("results").scrollIntoView({behavior:"smooth"});});
